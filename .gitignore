@@ -1,0 +1,10 @@
+node_modules/
+out/
+.remotion/
+graphify-out/
+.graphify_*
+voices/
+base_models/
+public/sfx/sparkle.wav
+*.log
+.DS_Store

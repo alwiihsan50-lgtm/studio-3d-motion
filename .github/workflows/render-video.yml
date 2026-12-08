@@ -1,0 +1,63 @@
+name: Render 3D Motion Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: 'Remotion Composition ID (e.g. Story-KopiMelek)'
+        required: true
+        default: 'Story-KopiMelek'
+        type: string
+      output_name:
+        description: 'Output MP4 filename (without .mp4)'
+        required: true
+        default: 'story-kopi-melek-720p'
+        type: string
+      concurrency:
+        description: 'Render concurrency (2-4 recommended on 4 vCPU runner)'
+        required: false
+        default: '3'
+        type: string
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.22.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Ensure Remotion Headless Browser
+        run: pnpm exec remotion browser ensure
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Render 3D Video (swangle)
+        run: |
+          mkdir -p out
+          pnpm exec remotion render src/index.ts "${{ inputs.composition }}" "out/${{ inputs.output_name }}.mp4" \
+            --gl=swangle \
+            --concurrency="${{ inputs.concurrency }}"
+          ls -lh "out/${{ inputs.output_name }}.mp4"
+
+      - name: Upload MP4 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}
+          path: out/${{ inputs.output_name }}.mp4
+          retention-days: 3

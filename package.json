@@ -1,0 +1,39 @@
+{
+  "name": "studio-3d-motion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3D Motion Creator Studio (Remotion v4 + Three.js R3F) — Asset & Style Ready for 9:16 Explainers",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "preview:stills": "bash scripts/render-previews.sh",
+    "typecheck": "tsc --noEmit",
+    "asset:optimize": "gltf-transform optimize",
+    "asset:jsx": "gltfjsx",
+    "tts": "bash scripts/generate-tts.sh"
+  },
+  "dependencies": {
+    "@pmndrs/assets": "^1.7.0",
+    "@react-three/drei": "^9.117.3",
+    "@react-three/fiber": "^8.17.10",
+    "@react-three/postprocessing": "^2.16.3",
+    "@remotion/cli": "^4.0.400",
+    "@remotion/google-fonts": "^4.0.400",
+    "@remotion/media-utils": "^4.0.400",
+    "@remotion/three": "^4.0.400",
+    "@remotion/transitions": "^4.0.400",
+    "maath": "^0.10.8",
+    "postprocessing": "^6.36.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.400",
+    "three": "^0.170.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.0.10",
+    "@types/react": "^18.3.12",
+    "@types/three": "^0.170.0",
+    "gltfjsx": "^6.5.3",
+    "typescript": "^5.7.2"
+  }
+}

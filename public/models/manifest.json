@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0",
+  "description": "Katalog aset & karakter 3D lokal (.glb) siap pakai. Tambahkan model baru via `bash scripts/import-glb.sh <input.glb> <name>`.",
+  "models": {
+    "duck-sample": {
+      "file": "models/duck-sample.glb",
+      "license": "CC0 / Khronos glTF Sample Assets",
+      "defaultScale": 1.1,
+      "category": "prop"
+    },
+    "robot-expressive": {
+      "file": "models/robot-expressive.glb",
+      "license": "CC0 / Three.js Examples (Tomás Laulhé)",
+      "defaultScale": 0.48,
+      "category": "character-rigged",
+      "animations": ["Idle", "Walking", "Running", "Dance", "Wave", "Yes", "No", "ThumbsUp", "Jump", "Sitting", "Standing", "Punch"],
+      "morphTargets": ["Angry", "Surprised", "Sad"]
+    }
+  }
+}
