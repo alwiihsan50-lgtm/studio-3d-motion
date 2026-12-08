@@ -14,9 +14,9 @@ on:
         default: 'story-kopi-melek-720p'
         type: string
       concurrency:
-        description: 'Render concurrency (2-4 recommended on 4 vCPU runner)'
+        description: 'Render concurrency (2 recommended on GitHub private runner)'
         required: false
-        default: '3'
+        default: '2'
         type: string
 
 jobs:
