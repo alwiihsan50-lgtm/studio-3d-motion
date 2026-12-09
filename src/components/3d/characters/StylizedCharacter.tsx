@@ -8,7 +8,9 @@ export type CharacterExpression =
   | 'surprised'
   | 'thinking'
   | 'sad'
-  | 'excited';
+  | 'excited'
+  | 'nervous'
+  | 'flat';
 
 export type CharacterGesture =
   | 'idle'
@@ -16,7 +18,10 @@ export type CharacterGesture =
   | 'wave'
   | 'think'
   | 'excited'
-  | 'nod';
+  | 'nod'
+  | 'point'
+  | 'highfive'
+  | 'walk';
 
 export type HeadAccessory = 'none' | 'cap' | 'beanie' | 'hair-tuft' | 'glasses';
 
@@ -43,6 +48,10 @@ export interface StylizedCharacterProps {
   lookYaw?: number;
   /** Seed offset so multiple characters don't blink in exact unison */
   phaseOffset?: number;
+  /** Show comic blue sweat drop on temple when panicking */
+  showSweat?: boolean;
+  /** Hold a red minimarket shopping basket in left hand */
+  holdBasket?: boolean;
 }
 
 /**
@@ -60,6 +69,8 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
   isTalking = false,
   lookYaw = 0,
   phaseOffset = 0,
+  showSweat = false,
+  holdBasket = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -67,12 +78,20 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
 
   // Breathing & subtle bounce
   const breath = Math.sin(t * 2.6) * 0.03;
-  const excitedHop = gesture === 'excited' ? Math.abs(Math.sin(t * 7.5)) * 0.24 : 0;
+  const walkBob = gesture === 'walk' ? Math.abs(Math.sin(t * 9.0)) * 0.1 : 0;
+  const excitedHop =
+    gesture === 'excited' ? Math.abs(Math.sin(t * 7.5)) * 0.24 : walkBob;
 
-  // Deterministic blink every ~3.2 seconds
+  // Deterministic blink every ~3.2 seconds (disabled during deadpan flat stare)
   const blinkCycle = (t * 0.95) % 3.2;
-  const isBlinking = blinkCycle > 3.04 && blinkCycle < 3.16;
-  const eyeScaleY = isBlinking ? 0.12 : expression === 'happy' ? 0.72 : 1.0;
+  const isBlinking = expression !== 'flat' && blinkCycle > 3.04 && blinkCycle < 3.16;
+  const eyeScaleY = isBlinking
+    ? 0.12
+    : expression === 'flat'
+      ? 0.36
+      : expression === 'happy'
+        ? 0.72
+        : 1.0;
 
   // Deterministic lip-sync when talking
   const talkWave = isTalking
@@ -81,18 +100,26 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
   const mouthHeight = isTalking
     ? Math.min(0.14, 0.035 + talkWave * 0.075)
     : expression === 'surprised'
-      ? 0.11
-      : expression === 'happy' || expression === 'excited'
-        ? 0.065
-        : 0.032;
+      ? 0.12
+      : expression === 'nervous'
+        ? 0.08
+        : expression === 'flat'
+          ? 0.022
+          : expression === 'happy' || expression === 'excited'
+            ? 0.065
+            : 0.032;
   const mouthWidth =
     expression === 'surprised'
       ? 0.11
-      : expression === 'happy' || expression === 'excited'
-        ? 0.24
-        : isTalking
-          ? 0.17
-          : 0.16;
+      : expression === 'nervous'
+        ? 0.28
+        : expression === 'flat'
+          ? 0.24
+          : expression === 'happy' || expression === 'excited'
+            ? 0.24
+            : isTalking
+              ? 0.17
+              : 0.16;
 
   // Head pitch & nod
   const headNod =
@@ -129,27 +156,46 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
   } else if (gesture === 'excited') {
     leftArmZ = 2.3 + Math.sin(t * 10) * 0.2;
     rightArmZ = -2.3 - Math.sin(t * 10) * 0.2;
+  } else if (gesture === 'point') {
+    rightArmX = -1.45 + Math.sin(t * 8) * 0.08;
+    rightArmZ = -0.18;
+    leftArmZ = 0.32;
+  } else if (gesture === 'highfive') {
+    rightArmX = -1.75 + Math.sin(t * 9) * 0.14;
+    rightArmZ = -0.35;
+    leftArmZ = 0.26;
+  } else if (gesture === 'walk') {
+    leftArmX = Math.sin(t * 9) * 0.45;
+    rightArmX = -Math.sin(t * 9) * 0.45;
   }
 
   // Eyebrow tilt per expression
   const browTiltLeft =
-    expression === 'sad'
-      ? 0.28
-      : expression === 'thinking'
-        ? -0.18
-        : expression === 'surprised' || expression === 'excited'
-          ? 0.12
-          : 0.04;
+    expression === 'sad' || expression === 'nervous'
+      ? 0.26
+      : expression === 'flat'
+        ? 0
+        : expression === 'thinking'
+          ? -0.18
+          : expression === 'surprised' || expression === 'excited'
+            ? 0.12
+            : 0.04;
   const browTiltRight =
-    expression === 'sad'
-      ? -0.28
-      : expression === 'thinking'
-        ? 0.24
-        : expression === 'surprised' || expression === 'excited'
-          ? -0.12
-          : -0.04;
+    expression === 'sad' || expression === 'nervous'
+      ? -0.26
+      : expression === 'flat'
+        ? 0
+        : expression === 'thinking'
+          ? 0.24
+          : expression === 'surprised' || expression === 'excited'
+            ? -0.12
+            : -0.04;
   const browY =
-    expression === 'surprised' || expression === 'excited' ? 0.26 : 0.21;
+    expression === 'flat'
+      ? 0.16
+      : expression === 'surprised' || expression === 'excited' || expression === 'nervous'
+        ? 0.26
+        : 0.21;
 
   const clayRoughness = 0.58;
 
@@ -203,6 +249,18 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
             <sphereGeometry args={[0.125, 20, 20]} />
             <meshStandardMaterial color={config.skinColor} roughness={0.55} />
           </mesh>
+          {/* Optional Minimarket Red Shopping Basket */}
+          {holdBasket && (
+            <group position={[0, -0.78, 0.05]}>
+              <RoundedBox args={[0.42, 0.32, 0.56]} radius={0.05} castShadow>
+                <meshStandardMaterial color="#EF4444" roughness={0.45} />
+              </RoundedBox>
+              <mesh position={[0, 0.2, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <torusGeometry args={[0.2, 0.025, 10, 24, Math.PI]} />
+                <meshStandardMaterial color="#F8FAFC" roughness={0.4} />
+              </mesh>
+            </group>
+          )}
         </group>
 
         {/* Right Arm */}
@@ -215,6 +273,18 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
             <sphereGeometry args={[0.125, 20, 20]} />
             <meshStandardMaterial color={config.skinColor} roughness={0.55} />
           </mesh>
+          {/* Optional Minimarket Red Shopping Basket */}
+          {holdBasket && (
+            <group position={[0, -0.78, 0.05]}>
+              <RoundedBox args={[0.42, 0.32, 0.56]} radius={0.05} castShadow>
+                <meshStandardMaterial color="#EF4444" roughness={0.45} />
+              </RoundedBox>
+              <mesh position={[0, 0.2, 0]} rotation={[0, Math.PI / 2, 0]}>
+                <torusGeometry args={[0.2, 0.025, 10, 24, Math.PI]} />
+                <meshStandardMaterial color="#F8FAFC" roughness={0.4} />
+              </mesh>
+            </group>
+          )}
         </group>
 
         {/* Head Assembly */}
@@ -289,14 +359,31 @@ export const StylizedCharacter: React.FC<StylizedCharacterProps> = ({
             <meshStandardMaterial color="#FB7185" roughness={0.8} transparent opacity={0.45} />
           </mesh>
 
-          {/* Mouth (Lip-Sync Animated) */}
+          {/* Mouth (Lip-Sync Animated or Nervous Grin) */}
           <RoundedBox
             args={[mouthWidth, mouthHeight, 0.06]}
             radius={Math.min(mouthHeight / 2, 0.04)}
             position={[0, -0.18, 0.42]}
           >
-            <meshStandardMaterial color="#7F1D1D" roughness={0.4} />
+            <meshStandardMaterial
+              color={expression === 'nervous' ? '#FFFFFF' : '#7F1D1D'}
+              roughness={0.35}
+            />
           </RoundedBox>
+
+          {/* Comic Blue Sweat Drop when Panicking */}
+          {showSweat && (
+            <group position={[0.38, 0.24 - ((t * 1.4) % 0.18), 0.36]}>
+              <mesh>
+                <sphereGeometry args={[0.065, 14, 14]} />
+                <meshStandardMaterial color="#38BDF8" roughness={0.2} />
+              </mesh>
+              <mesh position={[0, 0.075, 0]}>
+                <coneGeometry args={[0.052, 0.11, 14]} />
+                <meshStandardMaterial color="#38BDF8" roughness={0.2} />
+              </mesh>
+            </group>
+          )}
 
           {/* Optional Glasses */}
           {config.hasGlasses && (

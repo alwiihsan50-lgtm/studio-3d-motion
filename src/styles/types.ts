@@ -1,4 +1,4 @@
-export type StylePresetId = 'clean-clay' | 'dark-glass' | 'isometric-diorama';
+export type StylePresetId = 'clean-clay' | 'dark-glass' | 'isometric-diorama' | 'comic-toon';
 
 export type CameraMotionMode = 'orbit' | 'dolly-in' | 'crane-up' | 'isometric-float';
 

@@ -55,6 +55,14 @@ const SHOWCASE_COPY: Record<
     metricLabel: 'Tersinkronisasi Otomatis',
     captionWords: ['Dunia', 'mini', 'isometrik', 'cocok', 'untuk', 'cerita', 'bertahap!'],
   },
+  'comic-toon': {
+    badge: 'Style 04 · Comic Toon 3D',
+    headline: 'Sketsa Komedi 3D Warna Pop!',
+    subheadline: 'Border komik tegas, thought bubble, dan ekspresi kartun dinamis',
+    metricValue: '100%',
+    metricLabel: 'Vibe Kartun Komedi',
+    captionWords: ['Style', 'komik', 'pop', 'bikin', 'cerita', 'makin', 'kocak!'],
+  },
 };
 
 export const StyleShowcase: React.FC<StyleShowcaseProps> = ({
